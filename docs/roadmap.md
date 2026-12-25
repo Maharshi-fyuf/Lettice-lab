@@ -19,35 +19,26 @@ Evidence: all 16 foundation unit tests passed on Python 3.12.10. These are local
 
 Evidence (25 Dec 2026): 23 local unit tests passed, including 30 seeded round trips across the three parameter sets, negative length/shape tests, and independent schoolbook key and ciphertext arithmetic checks. Run `python -m unittest discover -s tests -v`. This is not official ACVP vector verification. K-PKE remains internal, not a standalone production encryption API.
 
-## 03. ML-KEM (planned)
+## 03. ML-KEM (complete)
 
-- Implement deterministic internal key generation, encapsulation, and decapsulation from FIPS 203.
-- Add public randomness-backed wrappers and required key/ciphertext validation.
-- Test implicit rejection and malformed input handling.
+Implemented Algorithms 16–21 for all three parameter sets, including randomized
+public wrappers, deterministic internals, key and ciphertext checks, and
+implicit rejection. Run `python -m unittest discover -s tests -v`.
 
-Acceptance: shared secrets match on valid encapsulations for all parameter sets, and altered ciphertexts trigger the specified fallback output.
+## 04. NIST vector evidence (complete)
 
-## 04. NIST vector evidence (planned)
+`python scripts/verify_acvp.py` verifies all 240 cases in the two pinned
+FIPS203 sample sets. The verifier checks the exact file hashes, joins by IDs,
+and requires the expected counts for every function and parameter set.
 
-- Pin a revision of the official ACVP Server sample corpus and record source metadata.
-- Match key generation and encapsulation outputs byte-for-byte.
-- Check decapsulation and key-check cases, where present.
-- Report per-parameter-set case counts, failures, and exact reproduction instructions.
+## 05. Public-label work and timing demonstration (complete)
 
-Acceptance: no mismatches on every documented supported sample case. Distinguish vector matching from formal cryptographic validation.
+`python scripts/toy_work.py` compares early exit and full traversal for public,
+fixed-length display labels. It randomizes batch order with a reproducible seed.
+The example illustrates how input-dependent work can change runtime in a toy
+program. It offers no timing assurance for Python or ML-KEM.
 
-## 05. Timing side-channel lab (planned)
+## 06. Reproducibility
 
-- Build an isolated synthetic experiment inspired by secret-dependent division latency; it must not target outside systems or process real secrets.
-- State the leakage model and measurement methodology.
-- Evaluate the relationship between simulated execution cost and synthetic secret classes.
-- Replace the deliberately variable-cost operation, verify functional equivalence, and compare the same measurements before and after.
-
-Acceptance: reproducible plots or statistics demonstrate the difference in the defined simulation, with explicit caveats that ordinary Python is not guaranteed constant-time.
-
-## 06. Reproducibility and report (planned)
-
-- Publish architecture notes and experimental limitations.
-- Add automated tests, a minimal demonstration, and a final research write-up.
-- Document supported Python versions, vector source revision, and exact commands.
-- Only then use the evidence-backed project claims in a CV.
+The test workflow covers Python 3.10 and 3.12. The benchmark reports local
+Python runtime separately from NIST sample agreement.
