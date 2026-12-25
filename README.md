@@ -2,7 +2,7 @@
 
 An educational, from-scratch Python implementation of the module-lattice key encapsulation mechanism (ML-KEM) standardized in NIST FIPS 203, with a future side-channel experiment.
 
-**Status:** mathematical foundations implemented and locally tested. No complete KEM, official vector pass, security certification, or timing resistance is claimed yet.
+**Status:** mathematical foundations and internal K-PKE implemented and locally tested. No complete KEM, official vector pass, security certification, or timing resistance is claimed yet.
 
 ## What is implemented
 
@@ -12,12 +12,12 @@ An educational, from-scratch Python implementation of the module-lattice key enc
 | Forward and inverse NTT, quadratic pair multiplication | Implemented |
 | Coefficient encoding, decoding and compression | Implemented |
 | SHAKE-backed uniform rejection and centered-binomial sampling | Implemented |
-| K-PKE key generation, encryption and decryption | Planned |
+| K-PKE key generation, encryption and decryption | Implemented |
 | ML-KEM key generation, encapsulation and decapsulation | Planned |
 | Official NIST ACVP test-vector verification | Planned |
 | Controlled timing leakage experiment and mitigation | Planned |
 
-## Reproduce the foundation tests
+## Reproduce the local tests
 
 Requires Python 3.10+; core dependencies are only the Python standard library.
 
@@ -26,6 +26,8 @@ python -m unittest discover -s tests -v
 ```
 
 The test suite uses negacyclic schoolbook multiplication and direct quadratic polynomial remainders as independent oracles for the NTT. It also checks bit packing against independently constructed bit sequences, exact-rational compression against every field coefficient, canonical 12-bit representations, and sampling against independent bit-level reference calculations.
+
+The internal K-PKE tests cover all three FIPS 203 parameter sets, 30 deterministic seeded round trips, key/ciphertext sizes, invalid input lengths, and comparison of key and ciphertext arithmetic against schoolbook multiplication in the ordinary coefficient domain. Official ACVP vector verification remains a separate milestone.
 
 ## Roadmap
 

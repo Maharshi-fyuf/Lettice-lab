@@ -11,13 +11,13 @@ The project advances through reproducible milestones rather than activity for it
 
 Evidence: all 16 foundation unit tests passed on Python 3.12.10. These are locally authored tests, not official vectors.
 
-## 02. K-PKE (planned)
+## 02. K-PKE (complete)
 
 - Add the three standard parameter sets and shape-aware polynomial vector/matrix operations.
 - Implement the internal K-PKE key generation, encryption, and decryption.
 - Test deterministic inputs, byte lengths, transposition, and randomized round trips.
 
-Acceptance: all three parameter sets pass round trips; negative input tests and intermediate arithmetic checks pass. K-PKE remains internal, not a standalone production encryption API.
+Evidence (25 Dec 2026): 23 local unit tests passed, including 30 seeded round trips across the three parameter sets, negative length/shape tests, and independent schoolbook key and ciphertext arithmetic checks. Run `python -m unittest discover -s tests -v`. This is not official ACVP vector verification. K-PKE remains internal, not a standalone production encryption API.
 
 ## 03. ML-KEM (planned)
 
