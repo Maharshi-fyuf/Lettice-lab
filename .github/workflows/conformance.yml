@@ -19,5 +19,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m unittest discover -s tests -v
+      - name: Build and verify the installed package
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "${{ runner.temp }}/lattice-wheels" .
+          python -m pip install --no-deps "${{ runner.temp }}"/lattice-wheels/*.whl
+          cd "${{ runner.temp }}"
+          python -I -m lattice_lab
       - if: matrix.python-version == '3.12'
         run: python scripts/verify_acvp.py

@@ -16,12 +16,41 @@ from lattice_lab import mlkem
 
 def cpu_model():
     proc = Path("/proc/cpuinfo")
-    if proc.exists():
+    try:
         for line in proc.read_text().splitlines():
             name, _, value = line.partition(":")
             if name.strip() == "model name":
                 return value.strip()
+    except OSError:
+        pass
     return platform.processor() or platform.machine()
+
+
+def source_metadata(root):
+    """Return Git provenance or honest unknowns for source archives."""
+    def git(*args):
+        return subprocess.check_output(
+            ["git", *args], cwd=root, text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+
+    try:
+        if Path(git("rev-parse", "--show-toplevel")).resolve() != root.resolve():
+            return "unknown", "unknown"
+        revision = git("rev-parse", "HEAD")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown", "unknown"
+    try:
+        dirty = bool(git("status", "--porcelain"))
+    except (OSError, subprocess.CalledProcessError):
+        dirty = "unknown"
+    return revision, dirty
+
+
+def visible_cpus():
+    try:
+        return len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        return os.cpu_count()
 
 
 def measurements(operation, warmups, samples):
@@ -39,8 +68,7 @@ def measurements(operation, warmups, samples):
 
 def run(warmups, samples):
     root = Path(__file__).resolve().parents[1]
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True))
+    revision, dirty = source_metadata(root)
     writer = csv.writer(sys.stdout)
     writer.writerow([
         "revision", "dirty", "cpu", "logical_cpus_visible", "os", "python",
@@ -48,8 +76,7 @@ def run(warmups, samples):
         "encapsulation_key_bytes", "decapsulation_key_bytes", "ciphertext_bytes",
     ])
     common = (
-        revision, dirty, cpu_model(), len(os.sched_getaffinity(0))
-        if hasattr(os, "sched_getaffinity") else os.cpu_count(),
+        revision, dirty, cpu_model(), visible_cpus(),
         platform.platform(), f"{platform.python_implementation()} {platform.python_version()}",
     )
     for label, params in (("ML-KEM-512", mlkem.ML_KEM_512), ("ML-KEM-768", mlkem.ML_KEM_768),
