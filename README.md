@@ -46,6 +46,23 @@ decapsulation-key hash. Decapsulation derives an implicit rejection key for
 inconsistent, correctly sized ciphertexts. The deterministic internal functions
 are used for tests.
 
+## Run a package self-check
+
+Install the educational package, then run a functional round trip:
+
+```sh
+python -m pip install .
+python -m lattice_lab
+python -m lattice_lab --parameter-set 768
+```
+
+The CLI returns JSON with the independently specified FIPS 203 key and
+ciphertext sizes, matching shared-secret checks, and an exit status of 0 only
+when all requested checks pass. It never prints key or shared-secret bytes.
+The operating-system randomness and successful API round trip are not a
+substitute for independent NIST vectors. CI also builds the wheel, installs
+it, and checks it outside the source tree.
+
 ## Verify NIST samples
 
 ```sh
@@ -70,6 +87,8 @@ python scripts/toy_work.py
 
 The public API benchmark reports process-visible hardware, OS, Python, Git
 revision, key and ciphertext sizes, and median and nearest-rank p95 wall time.
+When run from a source archive or without Git, provenance fields read
+`unknown` rather than stopping the benchmark or claiming a clean checkout.
 It measures successful operations. Encapsulation reuses one public key and
 decapsulation reuses one valid ciphertext per parameter set. Both include
 their public API input checks. Correctness results are reported separately.

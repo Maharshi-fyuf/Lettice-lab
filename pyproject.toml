@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "lattice-lab"
 version = "0.1.0"
@@ -5,3 +9,6 @@ description = "Educational from-scratch ML-KEM implementation"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["lattice_lab*"]
